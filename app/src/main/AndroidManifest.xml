@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Navigation3Example">
+        <!--
+          WHY NO `android:screenOrientation`, `android:resizableActivity="false"`, OR `android:configChanges`:
+          Starting in Android 16 (API 36) and enforced across Android 17 (API 37), the platform
+          ignores orientation locks, aspect-ratio caps, and resizability opt-outs on displays with
+          smallest width >= 600dp (foldables, tablets, Chromebooks, Desktop Windowing).
+          Instead of opting out of recreation with `android:configChanges` (which can leave stale
+          density/metrics resources), we let Compose + Jetpack Navigation 3 (`rememberNavBackStack`,
+          `rememberSerializable`, `rememberSaveableStateHolderNavEntryDecorator`) preserve all back
+          stacks and UI state cleanly across every rotation, fold, and window resize.
+          Docs:
+          - https://developer.android.com/about/versions/16/behavior-changes-16#adaptive-layouts
+          - https://developer.android.com/develop/ui/compose/layouts/adaptive/support-different-display-sizes
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Navigation3Example"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
