@@ -343,7 +343,9 @@ NavDisplay(
    - Otherwise, `NavDisplay` falls back automatically to `SinglePaneSceneStrategy`.
 2. **Why `BackNavigationBehavior.PopUntilCurrentDestinationChange`?**
     ensures back navigation always produces a visible destination state transition across multi-pane partitions.
-3. **Co-Planar Back Arrow Suppression in `InboxDetailPaneScreen`:**
+3. **Distinct `sceneKey`s When Combining `ListDetailSceneStrategy` + `SupportingPaneSceneStrategy` (`adaptive-navigation3:1.3.0`):**
+   Internally, both `ListDetailSceneStrategy` and `SupportingPaneSceneStrategy` return instances of the same `ThreePaneScaffoldScene` class and default `sceneKey: Any = Unit`. Because `NavDisplay` keys its `AnimatedContent` slots by `(scene::class, scene.key)`, leaving both at `Unit` causes `AnimatedContent` to reuse the same `MutableThreePaneScaffoldState` (`SeekableTransitionState`) across `ListDetailPaneScaffold` and `SupportingPaneScaffold`, throwing `IllegalStateException: An instance of SeekableTransitionState has been used in different Transitions` when switching tabs on `>= 840dp` tablets! Passing explicit `sceneKey = "InboxListDetailScene"` and `sceneKey = "StudioSupportingPaneScene"` isolates each scaffold's `ThreePaneScaffoldScene` transition state cleanly.
+4. **Co-Planar Back Arrow Suppression in `InboxDetailPaneScreen`:**
 ```kotlin
 navigationIcon = {
     if (!snapshot.supportsSideBySidePanes) {

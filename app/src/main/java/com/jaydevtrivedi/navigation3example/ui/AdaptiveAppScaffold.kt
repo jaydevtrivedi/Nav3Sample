@@ -190,9 +190,19 @@ fun AdaptiveNavigationDemoApp(
         postureKind = snapshot.postureKind,
     )
 
+    // IMPORTANT (`adaptive-navigation3:1.3.0` nuance):
+    // Both `ListDetailSceneStrategy` and `SupportingPaneSceneStrategy` internally construct the
+    // same `ThreePaneScaffoldScene` class and default `sceneKey` to `Unit`. Because Navigation 3's
+    // `NavDisplay` keys `AnimatedContent` by `(scene::class, scene.key)`, leaving both at `Unit`
+    // causes `AnimatedContent` to reuse the same `MutableThreePaneScaffoldState`
+    // (`SeekableTransitionState`) across `ListDetailPaneScaffold` and `SupportingPaneScaffold`,
+    // crashing with `IllegalStateException: An instance of SeekableTransitionState has been used in
+    // different Transitions` when switching between Inbox and Studio on ≥840dp multi-pane screens!
+    // Supplying distinct `sceneKey`s isolates each scaffold's `ThreePaneScaffoldScene` slot.
     val entryProvider = entryProvider<NavKey> {
         entry<InboxListRoute>(
             metadata = ListDetailSceneStrategy.listPane(
+                sceneKey = INBOX_LIST_DETAIL_SCENE_KEY,
                 detailPlaceholder = {
                     InboxDetailPlaceholderPane(
                         snapshot = snapshot,
@@ -216,7 +226,9 @@ fun AdaptiveNavigationDemoApp(
         }
 
         entry<InboxDetailRoute>(
-            metadata = ListDetailSceneStrategy.detailPane(),
+            metadata = ListDetailSceneStrategy.detailPane(
+                sceneKey = INBOX_LIST_DETAIL_SCENE_KEY,
+            ),
         ) { detail ->
             InboxDetailPaneScreen(
                 messageId = detail.messageId,
@@ -229,7 +241,9 @@ fun AdaptiveNavigationDemoApp(
         }
 
         entry<SenderProfileExtraRoute>(
-            metadata = ListDetailSceneStrategy.extraPane(),
+            metadata = ListDetailSceneStrategy.extraPane(
+                sceneKey = INBOX_LIST_DETAIL_SCENE_KEY,
+            ),
         ) { extra ->
             SenderExtraPaneScreen(
                 senderName = extra.senderName,
@@ -240,7 +254,9 @@ fun AdaptiveNavigationDemoApp(
         }
 
         entry<StudioMainRoute>(
-            metadata = SupportingPaneSceneStrategy.mainPane(),
+            metadata = SupportingPaneSceneStrategy.mainPane(
+                sceneKey = STUDIO_SUPPORTING_PANE_SCENE_KEY,
+            ),
         ) {
             StudioMainPaneScreen(
                 snapshot = snapshot,
@@ -252,7 +268,9 @@ fun AdaptiveNavigationDemoApp(
         }
 
         entry<StudioQueueSupportingRoute>(
-            metadata = SupportingPaneSceneStrategy.supportingPane(),
+            metadata = SupportingPaneSceneStrategy.supportingPane(
+                sceneKey = STUDIO_SUPPORTING_PANE_SCENE_KEY,
+            ),
         ) {
             StudioSupportingQueuePaneScreen(
                 snapshot = snapshot,
@@ -477,3 +495,6 @@ private fun buildActiveSceneDescription(
         else -> "SinglePane"
     }
 }
+
+private const val INBOX_LIST_DETAIL_SCENE_KEY = "InboxListDetailScene"
+private const val STUDIO_SUPPORTING_PANE_SCENE_KEY = "StudioSupportingPaneScene"
